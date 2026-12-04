@@ -8,6 +8,7 @@ Stand 2026-12-04.
 - NEU: Übung „Karten-Zyklus“ (`src/app/cycle.tsx`, `src/lib/cycle.ts`): 3 Stufen, ohne Zeitdruck, deterministisch per Seed.
 - NEU: Statistik mit Verlauf (`src/app/stats.tsx`, `src/lib/stats.ts`): 14-Tage-Säulen, Kennzahlen, Trend, Auswertung nach Stufe. Zugang über „Dein Stand“ auf dem Trainer-Tab.
 - NEU: Tägliche Herausforderung (`src/app/daily.tsx`, `src/lib/daily.ts`): 3 Zyklus-Aufgaben (Stufe 1–3) pro Tag, Seed aus lokalem Datum (FNV-1a + mulberry32), eine Runde pro Tag, Ergebnis lokal im Store (`daily`, AsyncStorage), Anzeige „heute schon gespielt“ + Serie (Tage in Folge, Bestwert). Zugang über den Trainer-Tab.
+  Solange der Speicher noch lädt, zeigt die Seite nur „Lädt …“, damit eine schon gespielte Runde nicht erneut spielbar erscheint.
 - NEU: Elixier-Trade-Quiz (`src/app/trade.tsx`, `src/lib/trade.ts`): Gegner spielt Karte X, du konterst mit Y; Antwort positiv/neutral/negativ plus Betrag (bei neutral ohne Betrag), Rechenweg nach jeder Antwort, ohne Zeitdruck, Karten aus `src/data/cards.ts` (ohne Spiegel), Zufall per `createRng`. Keine Speicherung, nur Zähler der Sitzung. Zugang über den Trainer-Tab.
 - Zufallsdeck, Deck-Finder mit Meta-Decks (offline kuratiert), Worker-Code für den Proxy.
 - `npm run check` grün (Typecheck, Lint, 81 Tests). Nichts davon braucht die Live-API.

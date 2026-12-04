@@ -17,7 +17,7 @@ import { useStore } from '../state/store';
 import { colors } from '../theme/colors';
 
 export default function DailyScreen() {
-  const { settings, daily, saveDaily } = useStore();
+  const { loaded, settings, daily, saveDaily } = useStore();
   const [today] = useState(() => dateKey(Date.now()));
   const tasks = useMemo(() => dailyTasks(today), [today]);
   const [index, setIndex] = useState(0);
@@ -67,6 +67,18 @@ export default function DailyScreen() {
       <View style={{ minWidth: 28 }} />
     </View>
   );
+
+  // Erst nach dem Laden des Speichers entscheiden: sonst erscheint eine schon gespielte Runde als neu.
+  if (!loaded) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        {header}
+        <View style={styles.page}>
+          <Text style={styles.hint}>Lädt …</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (saved) {
     return (
