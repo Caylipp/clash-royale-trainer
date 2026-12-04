@@ -116,6 +116,8 @@ export default function TrainerHome() {
 
         <Button label="Übung: Karten-Zyklus" icon="albums-outline" onPress={() => router.push('/cycle')} />
 
+        <Button label="Übung: Elixier-Trade-Quiz" icon="git-compare-outline" onPress={() => router.push('/trade')} />
+
         <Button
           label={dailyLabel(daily, now)}
           icon={dateKey(now) in daily ? 'checkmark-circle-outline' : 'calendar-outline'}

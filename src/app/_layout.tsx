@@ -26,6 +26,7 @@ export default function RootLayout() {
           <Stack.Screen name="practice" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
           <Stack.Screen name="cycle" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
           <Stack.Screen name="daily" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
+          <Stack.Screen name="trade" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
           <Stack.Screen name="stats" options={{ headerShown: false, presentation: 'fullScreenModal' }} />
           <Stack.Screen name="train" options={{ headerShown: false, gestureEnabled: false, presentation: 'fullScreenModal' }} />
         </Stack>
