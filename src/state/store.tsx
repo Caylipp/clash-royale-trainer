@@ -8,6 +8,7 @@ import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, 
 
 import type { MetaDeck } from '../data/metaDecks';
 import { fetchCardIcons, type PlayerProfile } from '../lib/api';
+import type { DailyResult } from '../lib/daily';
 import { DEFAULT_DAILY_GOAL } from '../lib/progress';
 import { DEFAULT_TRAINER, TrainerConfig } from '../lib/trainerConfig';
 
@@ -55,6 +56,9 @@ interface Store {
   history: SessionResult[];
   addResult: (r: SessionResult) => void;
   clearHistory: () => void;
+  /** Ergebnisse der täglichen Herausforderung, Schlüssel = lokales Datum YYYY-MM-DD. */
+  daily: Record<string, DailyResult>;
+  saveDaily: (key: string, r: DailyResult) => void;
   player: PlayerProfile | null;
   setPlayer: (p: PlayerProfile | null) => void;
   liveMeta: LiveMeta | null;
@@ -72,6 +76,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [settings, setSettings] = useState<Settings>(DEFAULT_SETTINGS);
   const [history, setHistory] = useState<SessionResult[]>([]);
+  const [daily, setDaily] = useState<Record<string, DailyResult>>({});
   const [player, setPlayer] = useState<PlayerProfile | null>(null);
   const [liveMeta, setLiveMeta] = useState<LiveMeta | null>(null);
   const [cardIcons, setCardIcons] = useState<Record<string, string>>({});
@@ -88,6 +93,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             trainer: { ...DEFAULT_TRAINER, ...s.settings?.trainer },
           });
           setHistory(Array.isArray(s.history) ? s.history : []);
+          setDaily(s.daily && typeof s.daily === 'object' ? s.daily : {});
           setPlayer(s.player ?? null);
           setLiveMeta(s.liveMeta ?? null);
           setCardIcons(s.cardIcons ?? {});
@@ -102,8 +108,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!loaded) return;
-    AsyncStorage.setItem(KEY, JSON.stringify({ settings, history, player, liveMeta, cardIcons })).catch(() => {});
-  }, [loaded, settings, history, player, liveMeta, cardIcons]);
+    AsyncStorage.setItem(KEY, JSON.stringify({ settings, history, daily, player, liveMeta, cardIcons })).catch(() => {});
+  }, [loaded, settings, history, daily, player, liveMeta, cardIcons]);
 
   // Icons einmal über den Proxy holen, sobald er konfiguriert ist.
   const proxyUrl = settings.proxyUrl;
@@ -127,6 +133,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const clearHistory = useCallback(() => setHistory([]), []);
 
+  // Eine Runde pro Tag: ein vorhandenes Ergebnis wird nicht überschrieben.
+  const saveDaily = useCallback((key: string, r: DailyResult) => {
+    setDaily((prev) => (key in prev ? prev : { ...prev, [key]: r }));
+  }, []);
+
   const value = useMemo(
     () => ({
       loaded,
@@ -136,13 +147,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       history,
       addResult,
       clearHistory,
+      daily,
+      saveDaily,
       player,
       setPlayer,
       liveMeta,
       setLiveMeta,
       cardIcons,
     }),
-    [loaded, settings, updateSettings, updateTrainer, history, addResult, clearHistory, player, liveMeta, cardIcons],
+    [loaded, settings, updateSettings, updateTrainer, history, addResult, clearHistory, daily, saveDaily, player, liveMeta, cardIcons],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

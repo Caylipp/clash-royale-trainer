@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ElixirBar } from '../../components/CardTile';
 import { AppSwitch, Button, Card, ProgressBar, Row, SectionTitle, Segmented, Stepper } from '../../components/ui';
+import { dailyStreak, dateKey } from '../../lib/daily';
 import { REGEN_SECONDS } from '../../lib/elixir';
 import { progressInfo } from '../../lib/progress';
 import { applyPreset, Preset, PRESETS, SCHEDULE_LABEL, TrainerConfig } from '../../lib/trainerConfig';
@@ -17,7 +18,7 @@ import { colors, radius } from '../../theme/colors';
 const PRESET_KEYS = ['easy', 'normal', 'pro'] as const;
 
 export default function TrainerHome() {
-  const { settings, updateSettings, updateTrainer, history } = useStore();
+  const { settings, updateSettings, updateTrainer, history, daily } = useStore();
   const cfg = settings.trainer;
 
   const choosePreset = (p: Preset) => {
@@ -115,6 +116,12 @@ export default function TrainerHome() {
 
         <Button label="Übung: Karten-Zyklus" icon="albums-outline" onPress={() => router.push('/cycle')} />
 
+        <Button
+          label={dailyLabel(daily, now)}
+          icon={dateKey(now) in daily ? 'checkmark-circle-outline' : 'calendar-outline'}
+          onPress={() => router.push('/daily')}
+        />
+
         <View>
           <SectionTitle>Serie &amp; Tagesziel</SectionTitle>
           <Card style={{ gap: 8 }}>
@@ -180,6 +187,14 @@ function MiniStat({ label, value }: { label: string; value: string }) {
       <Text style={styles.miniLabel}>{label}</Text>
     </Card>
   );
+}
+
+function dailyLabel(daily: Record<string, { right: number; total: number }>, now: number): string {
+  const today = dateKey(now);
+  const s = dailyStreak(daily, today);
+  const r = daily[today];
+  if (r) return `Tägliche Herausforderung: ${r.right}/${r.total} heute, ${s.current} in Folge`;
+  return s.current > 0 ? `Tägliche Herausforderung (Serie ${s.current})` : 'Tägliche Herausforderung';
 }
 
 const styles = StyleSheet.create({
